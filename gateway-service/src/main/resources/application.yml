@@ -8,4 +8,4 @@ spring:
   security.oauth2.resourceserver.jwt.jwk-set-uri: ${JWK_URI:http://localhost:8080/realms/ecom-realm/protocol/openid-connect/certs}
 eureka.client.service-url.defaultZone: ${EUREKA_URL:http://localhost:8761/eureka}
 eureka.instance.prefer-ip-address: true
-app.security.enabled: ${SECURITY_ENABLED:false}
+app.security.enabled: ${SECURITY_ENABLED:true}
