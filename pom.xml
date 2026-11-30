@@ -1,0 +1,31 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.2.5</version>
+  </parent>
+  <groupId>com.exam</groupId>
+  <artifactId>exam-parent</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+  <properties>
+    <java.version>21</java.version> <!-- use 17 if that's your JDK -->
+    <spring-cloud.version>2023.0.1</spring-cloud.version>
+    <axon.version>4.10.0</axon.version>
+  </properties>
+  <modules>
+    <module>customer-service</module><module>inventory-service</module><module>order-service</module>
+    <module>discovery-service</module><module>config-service</module><module>gateway-service</module>
+    <module>analytics-service</module>
+  </modules>
+  <dependencyManagement><dependencies>
+    <dependency>
+      <groupId>org.springframework.cloud</groupId><artifactId>spring-cloud-dependencies</artifactId>
+      <version>${spring-cloud.version}</version><type>pom</type><scope>import</scope>
+    </dependency>
+  </dependencies></dependencyManagement>
+  <build><plugins>
+    <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+  </plugins></build>
+</project>
