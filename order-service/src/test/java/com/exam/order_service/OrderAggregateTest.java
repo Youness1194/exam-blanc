@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 class OrderAggregateTest {
     private final FixtureConfiguration<OrderAggregate> fx = new AggregateTestFixture<>(OrderAggregate.class);
     private final Api.OrderCreated created = new Api.OrderCreated("o1", "c1", "2026-11-30", "2026-12-05", "Casablanca",
-            List.of(new xxxxApi.Line("p1", 2, 10, 0)));
+            List.of(new Api.Line("p1", 2, 10, 0)));
 
     @Test void cannotShipAnOrderThatIsOnlyCreated() {
         fx.given(created).when(new Api.ChangeStatus("o1", SHIPPED)).expectException(IllegalStateException.class);
