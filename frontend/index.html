@@ -1,0 +1,133 @@
+<!doctype html> <meta charset="utf-8" /><title>Orders console</title>
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<div id="root"></div>
+<script type="text/babel">
+  const API = "http://localhost:9999";
+  const token = new URLSearchParams(location.search).get("token");
+  const headers = {
+    "Content-Type": "application/json",
+    ...(token && { Authorization: "Bearer " + token }),
+  };
+  const get = (p) => fetch(API + p, { headers }).then((r) => r.json());
+  const post = (p, body) =>
+    fetch(API + p, {
+      method: "POST",
+      headers,
+      body: JSON.stringify(body),
+    }).then((r) => r.text());
+
+  function List({ title, path }) {
+    const [rows, setRows] = React.useState([]);
+    const load = () =>
+      get(path)
+        .then(setRows)
+        .catch(() => setRows([]));
+    React.useEffect(() => {
+      load();
+      const t = setInterval(load, 3000);
+      return () => clearInterval(t);
+    }, []);
+    return (
+      <section>
+        <h3>
+          {title} ({rows.length})
+        </h3>
+        <pre
+          style={{
+            maxHeight: 180,
+            overflow: "auto",
+            background: "#f4f4f4",
+            padding: 8,
+          }}>
+          {JSON.stringify(rows, null, 1)}
+        </pre>
+      </section>
+    );
+  }
+
+  function CustomerForm() {
+    const [f, setF] = React.useState({
+      name: "",
+      address: "",
+      email: "",
+      phone: "",
+    });
+    const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+    return (
+      <section>
+        <h3>New customer</h3>
+        {Object.keys(f).map((k) => (
+          <input key={k} placeholder={k} value={f[k]} onChange={set(k)} />
+        ))}
+        <button
+          onClick={() =>
+            post("/customer-service/commands/customers", f).then(alert)
+          }>
+          Create
+        </button>
+      </section>
+    );
+  }
+
+  function OrderForm() {
+    const [f, setF] = React.useState({
+      customerId: "",
+      productId: "",
+      quantity: 1,
+      unitPrice: 0,
+    });
+    const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+    const send = () =>
+      post("/order-service/commands/orders", {
+        customerId: f.customerId,
+        deliveryAddress: "Casablanca",
+        deliveryDate: "2026-12-31",
+        lines: [
+          {
+            productId: f.productId,
+            quantity: +f.quantity,
+            unitPrice: +f.unitPrice,
+            discount: 0,
+          },
+        ],
+      }).then(alert);
+    return (
+      <section>
+        <h3>New order</h3>
+        {Object.keys(f).map((k) => (
+          <input key={k} placeholder={k} value={f[k]} onChange={set(k)} />
+        ))}
+        <button onClick={send}>Create</button>
+      </section>
+    );
+  }
+
+  function Live() {
+    const [row, setRow] = React.useState(null);
+    React.useEffect(() => {
+      const es = new EventSource("http://localhost:8084/analytics/stream");
+      es.onmessage = (e) => setRow(JSON.parse(e.data));
+      return () => es.close();
+    }, []);
+    return (
+      <section>
+        <h3>Live (5s window)</h3>
+        <pre>{row ? JSON.stringify(row) : "waiting for orders..."}</pre>
+      </section>
+    );
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(
+    <div style={{ fontFamily: "sans-serif", maxWidth: 900, margin: "auto" }}>
+      <h2>Orders console</h2>
+      <Live />
+      <CustomerForm />
+      <OrderForm />
+      <List title="Customers" path="/customer-service/queries/customers" />
+      <List title="Products" path="/inventory-service/queries/products" />
+      <List title="Orders" path="/order-service/queries/orders" />
+    </div>,
+  );
+</script>
